@@ -1,0 +1,217 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* BottleShare Design System
+   Inspired by: European civic design, sustainable aesthetics, clean urbanism
+   Tone: Friendly, trustworthy, eco-conscious, community-driven
+*/
+
+@layer base {
+  :root {
+    /* Core palette - Warm sage greens with terracotta accents */
+    --background: 40 20% 98%;
+    --foreground: 150 20% 15%;
+
+    --card: 40 15% 96%;
+    --card-foreground: 150 20% 15%;
+
+    --popover: 40 15% 96%;
+    --popover-foreground: 150 20% 15%;
+
+    /* Primary - Deep forest green */
+    --primary: 158 35% 32%;
+    --primary-foreground: 40 20% 98%;
+
+    /* Secondary - Warm beige */
+    --secondary: 35 25% 90%;
+    --secondary-foreground: 150 20% 20%;
+
+    /* Muted - Soft sage */
+    --muted: 140 12% 90%;
+    --muted-foreground: 150 10% 45%;
+
+    /* Accent - Terracotta orange */
+    --accent: 18 75% 55%;
+    --accent-foreground: 40 20% 98%;
+
+    /* Success - Bright leaf green */
+    --success: 145 55% 42%;
+    --success-foreground: 40 20% 98%;
+
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 40 20% 98%;
+
+    --border: 140 15% 85%;
+    --input: 140 15% 85%;
+    --ring: 158 35% 32%;
+
+    --radius: 0.75rem;
+
+    /* Bottle type colors */
+    --bottle-plastic: 200 70% 50%;
+    --bottle-cans: 45 85% 55%;
+    --bottle-glass: 280 45% 55%;
+    --bottle-mixed: 158 35% 45%;
+
+    /* Sidebar */
+    --sidebar-background: 40 15% 96%;
+    --sidebar-foreground: 150 20% 15%;
+    --sidebar-primary: 158 35% 32%;
+    --sidebar-primary-foreground: 40 20% 98%;
+    --sidebar-accent: 35 25% 90%;
+    --sidebar-accent-foreground: 150 20% 20%;
+    --sidebar-border: 140 15% 85%;
+    --sidebar-ring: 158 35% 32%;
+  }
+
+  .dark {
+    --background: 150 15% 8%;
+    --foreground: 40 15% 92%;
+
+    --card: 150 12% 12%;
+    --card-foreground: 40 15% 92%;
+
+    --popover: 150 12% 12%;
+    --popover-foreground: 40 15% 92%;
+
+    --primary: 155 45% 45%;
+    --primary-foreground: 150 15% 8%;
+
+    --secondary: 150 10% 18%;
+    --secondary-foreground: 40 15% 90%;
+
+    --muted: 150 10% 18%;
+    --muted-foreground: 140 10% 55%;
+
+    --accent: 18 70% 55%;
+    --accent-foreground: 150 15% 8%;
+
+    --success: 145 55% 50%;
+    --success-foreground: 150 15% 8%;
+
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 40 15% 92%;
+
+    --border: 150 10% 20%;
+    --input: 150 10% 20%;
+    --ring: 155 45% 45%;
+
+    --sidebar-background: 150 12% 10%;
+    --sidebar-foreground: 40 15% 92%;
+    --sidebar-primary: 155 45% 45%;
+    --sidebar-primary-foreground: 150 15% 8%;
+    --sidebar-accent: 150 10% 18%;
+    --sidebar-accent-foreground: 40 15% 90%;
+    --sidebar-border: 150 10% 20%;
+    --sidebar-ring: 155 45% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+  }
+}
+
+@layer components {
+  .bottle-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--success)) 50%,
+      hsl(var(--accent)) 100%
+    );
+  }
+
+  .eco-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23456b5c' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-md border border-border/50;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-float-delayed {
+    animation: float 6s ease-in-out infinite;
+    animation-delay: 2s;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
+  .stagger-5 { animation-delay: 0.5s; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-muted/50;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-muted-foreground/30 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/50;
+}

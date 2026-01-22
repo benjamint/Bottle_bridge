@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Better Auth tables
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  // BottleShare specific fields
+  role          String    @default("giver") // "giver" | "collector" | "both"
+  country       String?
+  city          String?
+  neighborhood  String?
+  latitude      Float?
+  longitude     Float?
+  onboardingComplete Boolean @default(false)
+
+  // Stats
+  bottlesSaved    Int     @default(0)
+  pickupsCompleted Int    @default(0)
+
+  // Relations
+  listings        Listing[]
+  pickupRequests  PickupRequest[]  @relation("CollectorRequests")
+  givenRatings    Rating[]         @relation("RatingGiver")
+  receivedRatings Rating[]         @relation("RatingReceiver")
+  sentMessages    Message[]        @relation("MessageSender")
+  badges          UserBadge[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// BottleShare specific tables
+model Listing {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Listing details
+  quantity      Int
+  bottleType    String    // "plastic" | "cans" | "glass" | "mixed"
+  note          String?
+  imageUrl      String?
+
+  // Location (approximate until pickup accepted)
+  country       String
+  city          String
+  neighborhood  String
+  latitude      Float
+  longitude     Float
+
+  // Timing
+  pickupStart   DateTime
+  pickupEnd     DateTime
+
+  // Status
+  status        String    @default("active") // "active" | "pending" | "completed" | "cancelled"
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  pickupRequests PickupRequest[]
+}
+
+model PickupRequest {
+  id          String    @id @default(cuid())
+  listingId   String
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  collectorId String
+  collector   User      @relation("CollectorRequests", fields: [collectorId], references: [id], onDelete: Cascade)
+
+  status      String    @default("pending") // "pending" | "accepted" | "arrived" | "completed" | "cancelled"
+
+  // Confirmation tracking
+  giverConfirmed    Boolean @default(false)
+  collectorConfirmed Boolean @default(false)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  messages    Message[]
+  rating      Rating?
+}
+
+model Message {
+  id              String        @id @default(cuid())
+  pickupRequestId String
+  pickupRequest   PickupRequest @relation(fields: [pickupRequestId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  content         String
+
+  createdAt       DateTime      @default(now())
+}
+
+model Rating {
+  id              String        @id @default(cuid())
+  pickupRequestId String        @unique
+  pickupRequest   PickupRequest @relation(fields: [pickupRequestId], references: [id], onDelete: Cascade)
+
+  giverId         String
+  giver           User          @relation("RatingGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiverId      String
+  receiver        User          @relation("RatingReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  score           Int           // 1-5
+  comment         String?
+
+  createdAt       DateTime      @default(now())
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String
+  icon        String
+  threshold   Int         // e.g., 10 bottles for "First Steps"
+
+  users       UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  earnedAt  DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
